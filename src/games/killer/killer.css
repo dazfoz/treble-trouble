@@ -7,3 +7,12 @@
 .khearts { display: flex; gap: 4%; justify-content: center; width: 100%; height: 18%; min-height: 26px; } .khearts svg { height: 100%; width: 28%; max-width: 62px; fill: rgba(43, 16, 56, .18); } .khearts .on { fill: #ff3f4f; animation: pop .35s var(--pop); }
 .kmask { position: absolute; left: 0; right: 0; margin: auto; top: clamp(36px, 24cqh, 58px); width: 44%; max-width: 84px; animation: pop .4s var(--pop); }
 .kill .dead { opacity: .55; } .kcross { position: absolute; inset: 0; width: 100%; height: 100%; }
+.killer-pick p { margin: 0; }
+.killer-pick h3 { margin: 0; font-size: 1.35rem; }
+.killer-pick-roster { display: flex; flex-wrap: wrap; gap: 8px; }
+.killer-pick-roster span { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border: 3px solid var(--ink); border-radius: 12px; font-weight: 800; }
+.killer-pick-roster span.current { outline: 3px solid var(--ink); outline-offset: 2px; }
+.killer-pick-roster b { font-size: 1.4rem; }
+.killer-pick-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.killer-pick-grid .btn { min-width: 0; min-height: 46px; padding: 6px; font-size: 1.3rem; }
+.killer-pick-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }

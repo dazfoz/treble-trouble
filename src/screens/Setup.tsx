@@ -5,6 +5,7 @@ import { Btn, Burst, HUES, Icon, RulesSheet, Seg, Sheet } from '../ui/bits';
 import { favs, lastSetup, live } from '../store/store';
 import { go, newSeed, startGame } from '../store/play';
 import { byId, PlayerPick, spreadColours } from './PlayerPick';
+import { KillerNumberPick } from '../games/killer/NumberPick';
 
 export function Setup({ id }: { id: string }) {
   const mod = gameById(id)!, { def, Art } = mod;
@@ -12,10 +13,18 @@ export function Setup({ id }: { id: string }) {
   const [opts, setOpts] = useState<Record<string, string | number>>(() => ({ ...defaults(def), ...lastSetup.value.opts[id] }));
   const [rules, setRules] = useState(false);
   const [replace, setReplace] = useState(false);
+  const [pickNumbers, setPickNumbers] = useState(false);
   const fav = favs.value.includes(id), short = def.min - ids.length;
-  const start = () => {
+  const selected = spreadColours(ids.map(i => byId(i)!));
+  const begin = (numbers?: number[]) => {
+    const gameOpts = numbers ? { ...opts, numbers: numbers.join(',') } : opts;
     lastSetup.value = { ids, opts: { ...lastSetup.value.opts, [id]: opts } };
-    startGame({ game: id, opts, seed: newSeed(), first: 0, players: spreadColours(ids.map(i => byId(i)!)), log: [] });
+    startGame({ game: id, opts: gameOpts, seed: newSeed(), first: 0, players: selected, log: [] });
+  };
+  const start = () => {
+    setReplace(false);
+    if (id === 'killer' && opts.assignment === 'throw' && selected.some(p => !p.bot)) setPickNumbers(true);
+    else begin();
   };
   return (
     <main class="setup">
@@ -44,6 +53,7 @@ export function Setup({ id }: { id: string }) {
         </footer>
       </div>
       {replace && <Sheet title="Replace the saved game?" onClose={() => setReplace(false)}><div class="stack"><p>Your previous game or party night will be lost.</p><Btn kind="mustard big" onClick={() => setReplace(false)}>Keep the saved game</Btn><Btn kind="big tomato" onClick={start}>Start new game</Btn></div></Sheet>}
+      {pickNumbers && <KillerNumberPick players={selected} onClose={() => setPickNumbers(false)} onDone={begin} />}
       {rules && <RulesSheet mod={mod} onClose={() => setRules(false)} />}
     </main>
   );
