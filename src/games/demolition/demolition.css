@@ -8,3 +8,10 @@
 @keyframes dmo-dust { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 .dmo-ball { animation: dmo-swing 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 @keyframes dmo-swing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+.dmo-trolley { transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.dmo-swing { animation: dmo-sw 1.5s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes dmo-sw { from { transform: rotate(calc(var(--a) * -1deg)); } to { transform: rotate(calc(var(--a) * 1deg)); } }
+.dmo-smash { animation: dmo-smash .5s ease-out; transform-origin: 0 0; }
+@keyframes dmo-smash { 0% { transform: rotate(calc(var(--a) * -2.4deg)); } 45% { transform: rotate(calc(var(--a) * 2.4deg)); } 100% { transform: none; } }
+.dmo-chunk { animation: dmo-chunk .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
+@keyframes dmo-chunk { from { transform: translateY(-50px) rotate(40deg); opacity: 0; } }
