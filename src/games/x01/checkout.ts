@@ -20,7 +20,7 @@ export function route(n: number, darts: number, out: Out): Hit[] | null {
   const w = (h: Hit) => h.n === 25 ? h.m === 2 ? 14 : 5 : h.m === 1 ? 1 : h.m === 3 ? 3 + (20 - h.n) * 0.25 : 5.5;
   const last = (h: Hit) => w(h) + (h.m === 2 && h.n !== 25 ? DBL.findIndex(d => d.n === h.n) * 0.35 + (h.n < 4 ? 1.5 : 0) : 0);
   const tryIt = (r: Hit[]) => {
-    const c = r.slice(0, -1).reduce((a, h) => a + w(h) + 4.5, 0) + last(r[r.length - 1]);
+    const c = r.slice(0, -1).reduce((a, h) => a + w(h) + 4.5 + (h.m === 2 && h.n !== 25 ? 3 : 0), 0) + last(r[r.length - 1]);
     if (c < cost) { cost = c; best = r; }
   };
   for (const l of lasts) {
