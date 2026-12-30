@@ -1,5 +1,5 @@
-import { cur, go, sess, startGame, tick } from './store/play';
-import { gameById } from './games/registry';
+import { cur, go, sess, showResults, startGame, tick } from './store/play';
+import { GAMES, gameById } from './games/registry';
 import { defaults } from './engine/session';
 import { botThrow } from './engine/bot';
 import { COLOURS } from './store/store';
@@ -17,6 +17,6 @@ function demo(id: string, n: number, turns: number, opts: object) {
     if (c) s.apply({ t: 'c', v: c }); else s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 30) });
   }
   if (!s.g.over) s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 30) });
-  s.takeFx(); tick.value++;
+  s.takeFx(); showResults.value = s.g.over; tick.value++;
 }
-Object.assign(window, { tt: { go, demo, get sess() { return sess; }, get cur() { return cur; } } });
+Object.assign(window, { tt: { go, demo, ids: GAMES.map(g => [g.def.id, g.def.min, g.def.max]), get sess() { return sess; }, get cur() { return cur; } } });

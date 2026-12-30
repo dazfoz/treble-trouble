@@ -1,0 +1,9 @@
+.bng-dab { animation: bng-dab .32s var(--pop); }
+@keyframes bng-dab { from { transform: scale(1.9) rotate(-20deg); opacity: 0; } }
+.bng-rub { animation: bng-rub .5s; }
+@keyframes bng-rub { 20% { transform: translateX(-7px) rotate(-6deg); } 50% { transform: translateX(6px) rotate(5deg); } 80% { transform: translateX(-3px); } }
+.bng-need { animation: bng-need .7s ease-in-out infinite alternate; }
+@keyframes bng-need { to { opacity: .25; } }
+.bng-stamp { animation: bng-stamp .45s var(--pop); }
+@keyframes bng-stamp { from { transform: scale(2.6) rotate(8deg); opacity: 0; } }
+.bng-card { transition: transform .4s var(--pop); }

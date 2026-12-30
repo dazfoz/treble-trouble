@@ -1,0 +1,14 @@
+.bln-grow { transition: transform .45s cubic-bezier(.2, 1.7, .4, 1); }
+.bln-float { animation: bln-float 2.2s ease-in-out infinite alternate; }
+@keyframes bln-float { from { transform: translateY(4px) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
+.bln-scared { animation: bln-scared .16s linear infinite alternate; }
+@keyframes bln-scared { from { transform: translateX(-2px) rotate(-1deg); } to { transform: translateX(2px) rotate(1deg); } }
+.bln-new { animation: bln-new .5s var(--pop); }
+@keyframes bln-new { from { transform: scale(0); } }
+.bln-pop { animation: bln-pop .45s var(--pop); }
+@keyframes bln-pop { from { transform: scale(.2) rotate(-20deg); } }
+.bln-bit { animation: bln-bit .7s cubic-bezier(.1, .7, .3, 1) both; }
+@keyframes bln-bit { from { transform: translate(0, 0) scale(.3); } }
+.bln-pump { animation: bln-pump .3s; }
+@keyframes bln-pump { 40% { transform: translateY(16px); } }
+.bln-mark { transition: transform .45s cubic-bezier(.2, 1.5, .4, 1); }

@@ -1,0 +1,8 @@
+.tre-dig { animation: tre-dig .45s var(--pop); }
+@keyframes tre-dig { 0% { transform: scale(.3) rotate(-25deg); } }
+.tre-peek { animation: tre-peek .5s var(--pop); }
+@keyframes tre-peek { 0% { transform: scale(1.5); } }
+.tre-find { animation: tre-find .5s var(--pop); }
+@keyframes tre-find { 0% { transform: translateY(30px) scale(.6); opacity: 0; } }
+.tre-x { animation: tre-x 1.5s ease-in-out infinite alternate; }
+@keyframes tre-x { to { transform: scale(1.12); } }

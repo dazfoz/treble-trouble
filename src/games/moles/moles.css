@@ -1,0 +1,10 @@
+.moles-up { animation: moles-up .38s var(--pop) backwards; }
+@keyframes moles-up { from { transform: translateY(78px); } }
+.moles-idle { animation: moles-idle 1.3s ease-in-out infinite alternate; }
+@keyframes moles-idle { to { transform: translateY(5px); } }
+.moles-bonk { animation: moles-bonk .5s cubic-bezier(.5, 0, .6, 1) forwards; }
+@keyframes moles-bonk { 0% { transform: translateY(-6px) scale(1.1, .8); } 30% { transform: translateY(8px) scale(1.15, .7); } 100% { transform: translateY(50px); } }
+.moles-star { animation: moles-star .5s var(--pop) backwards; }
+@keyframes moles-star { from { transform: scale(0) rotate(-40deg); } }
+.moles-mallet { animation: moles-mallet .32s cubic-bezier(.5, 0, 1, 1) backwards; }
+@keyframes moles-mallet { from { transform: rotate(-70deg); } }

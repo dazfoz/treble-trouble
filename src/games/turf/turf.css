@@ -1,0 +1,9 @@
+.turf-plot { animation: turf-in .4s var(--pop); }
+@keyframes turf-in { from { transform: scale(.55) rotate(-9deg); } }
+.turf-plot.steal { animation: turf-steal .5s var(--pop); }
+@keyframes turf-steal { 0% { transform: scale(1.25) rotate(8deg); } 40% { transform: scale(.9) rotate(-5deg); } }
+.turf-plot.smash { animation: turf-smash .45s; }
+@keyframes turf-smash { 20% { transform: translateX(-8px) rotate(-4deg); } 50% { transform: translateX(7px) rotate(3deg); } 80% { transform: translateX(-3px); } }
+.turf-bank { animation: turf-bank 1.6s both; }
+@keyframes turf-bank { 0% { transform: translateY(26px) scale(.4); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 25%, 75% { transform: none; opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+.turf-seg { transition: transform .45s var(--pop); }

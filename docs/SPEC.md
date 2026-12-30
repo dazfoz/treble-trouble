@@ -13,7 +13,9 @@ Animate only `transform` and `opacity`. No blur, no backdrop-filter, no SVG filt
 ## Global rules
 3 darts a turn. S/D/T = 1x/2x/3x. Outer bull = 25 (a single), inner bull = 50 (a double of 25). Miss = 0.
 Fixed-round games with a tie for first: tied players share the win unless stated otherwise.
-Race games end the instant someone finishes.
+Classic race games end the instant someone finishes. Party races play the round out so going first isn't an advantage.
+Every game has a round cap so it always ends; each game's rules page says what happens at the cap.
+**Each game's in-app rules page (`rules` in its `logic.ts`) is the final word.** The notes below are the starting design; numbers were tuned by simulation.
 
 ## Classics
 - **X01** (tiles: 501, 301, 701 & more). Exactly 0. In: straight/double/master. Out: straight/double/master. Bust: below 0, or 1 left with double/master out, or 0 on a wrong bed; restore the turn-start score (and not-in state). Legs/sets alternate the starter. Double-out max 170; impossible 169 168 166 165 163 162 159. Master max 180. Checkout route from darts remaining.
