@@ -106,7 +106,8 @@ export const dismissCallout = () => { callout.value = null; };
 
 function finish() {
   const w = sess!.g.winners;
-  if (w.length === 1) setTimeout(() => riff(cur!.players[w[0]].riff), 1500);
+  const tune = w.length === 1 ? cur!.players[w[0]].riff : null, l = cur!.seed;
+  if (tune !== null) setTimeout(() => { if (cur?.seed === l && sess?.g.over) riff(tune); }, 1500);
   resT = setTimeout(() => { showResults.value = true; }, settings.value.motion === 'calm' ? 700 : 2300);
 }
 

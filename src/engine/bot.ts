@@ -4,7 +4,7 @@ import { centreOf, hitAt, realToDrawn, REAL } from './geometry';
 export interface BotLevel { id: string; name: string; avg: string; sigma: number }
 /** sigma = spread of the throw in millimetres; averages are checked by tests/bot.test.ts */
 export const BOTS: BotLevel[] = [
-  { id: 'b1', name: 'Wonky Wendy', avg: '25', sigma: 40 },
+  { id: 'b1', name: 'Wonky Wendy', avg: '25', sigma: 34 },
   { id: 'b2', name: 'Pub Pete', avg: '32', sigma: 28 },
   { id: 'b3', name: 'League Lil', avg: '43', sigma: 20 },
   { id: 'b4', name: 'County Col', avg: '58', sigma: 14 },
