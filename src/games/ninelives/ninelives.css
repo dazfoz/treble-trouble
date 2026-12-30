@@ -1,0 +1,9 @@
+.ninelives-cat { transform-box: fill-box; transform-origin: 50% 100%; }
+.ninelives-on { animation: ninelives-sway 1.6s ease-in-out infinite alternate; }
+@keyframes ninelives-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.ninelives-ouch { animation: ninelives-ouch .6s; }
+@keyframes ninelives-ouch { 15% { transform: translate(-10px, -16px) rotate(-10deg); } 40% { transform: translate(9px, 0) rotate(8deg); } 65% { transform: translateX(-5px) rotate(-4deg); } }
+.ninelives-num { transform-box: fill-box; transform-origin: 50% 50%; animation: bump .3s var(--pop); }
+.ninelives-tail { transform-box: fill-box; transform-origin: 0 100%; animation: ninelives-tail 2.2s ease-in-out infinite alternate; }
+@keyframes ninelives-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.ninelives-moon { transition: transform .5s var(--pop); }

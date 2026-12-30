@@ -1,0 +1,6 @@
+.dragon-peg { transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+.dragon-flame { transform-box: fill-box; transform-origin: 0 60%; animation: dragon-flame .9s ease-out both; }
+@keyframes dragon-flame { 0% { transform: scale(0); opacity: 1; } 25% { transform: scale(1.15); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.6); opacity: 0; } }
+.dragon-head { transform-box: fill-box; transform-origin: 10% 60%; animation: dragon-nod 3.2s ease-in-out infinite alternate; }
+@keyframes dragon-nod { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.dragon-now { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .35s var(--pop); }

@@ -1,0 +1,8 @@
+.fives-hand { transform-box: fill-box; transform-origin: 50% 90%; animation: fives-wave 2.6s ease-in-out infinite alternate; }
+.fives-hand.fives-yes { animation: fives-slap .5s var(--pop); }
+.fives-hand.fives-no { animation: fives-droop .5s ease-out both; }
+@keyframes fives-wave { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes fives-slap { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.12) rotate(6deg); } 100% { transform: none; } }
+@keyframes fives-droop { to { transform: rotate(14deg) translateY(8px); } }
+.fives-sum { transform-box: fill-box; transform-origin: 0 50%; animation: bump .3s var(--pop); }
+.fives-bar { transition: transform .5s var(--pop); }

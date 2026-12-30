@@ -1,0 +1,5 @@
+.mickey-mouse { transition: transform .45s var(--pop); }
+.mickey-nib { transform-box: fill-box; transform-origin: 50% 100%; animation: mickey-nib .4s; }
+@keyframes mickey-nib { 30% { transform: rotate(-12deg) translateY(-5px); } 60% { transform: rotate(8deg); } }
+.mickey-pip { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .3s var(--pop); }
+.mickey-col { transition: transform .35s var(--pop); }

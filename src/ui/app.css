@@ -221,3 +221,5 @@ ul, ol { list-style: none; }
 [data-motion=calm] *, [data-motion=calm] *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 [data-motion=calm] .callout span { animation: none !important; } [data-motion=calm] .stepup div { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .callout span, .stepup div { animation: none !important; } }
+.slot:nth-child(n+4):not(.sum), .chips:has(.slot:nth-child(4)) .slot { font-size: 23px; border-width: 3px; border-radius: 12px; }
+.chips:has(.slot:nth-child(4)) { gap: 5px; }

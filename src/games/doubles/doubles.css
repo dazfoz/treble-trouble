@@ -1,0 +1,5 @@
+.doubles-now { animation: doubles-glow .8s ease-in-out infinite alternate; }
+@keyframes doubles-glow { to { opacity: .6; } }
+.doubles-big { transform-box: fill-box; transform-origin: 50% 50%; animation: doubles-in .4s var(--pop); }
+@keyframes doubles-in { from { transform: scale(.5); } }
+.doubles-seg { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .3s var(--pop); }

@@ -1,0 +1,5 @@
+.checkout-peg { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.checkout-left { transform-box: fill-box; transform-origin: 0 50%; animation: bump .3s var(--pop); }
+.checkout-chip { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .3s var(--pop) backwards; }
+.checkout-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: checkout-hop 1.1s ease-in-out infinite alternate; }
+@keyframes checkout-hop { from { transform: translateY(0); } to { transform: translateY(-5px); } }

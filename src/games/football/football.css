@@ -1,0 +1,8 @@
+.football-move { transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
+.football-shot { animation: football-shot 1.1s ease-in-out both; }
+@keyframes football-shot { 0% { transform: translate(0, 0); } 28% { transform: translate(var(--dx), var(--dy)) scale(.85); } 62% { transform: translate(var(--dx), var(--dy)) scale(.85); } 100% { transform: translate(0, 0); } }
+.football-net { transform-box: fill-box; transform-origin: 50% 50%; animation: football-net 1s ease-out both; }
+@keyframes football-net { 0%, 22% { transform: none; } 36% { transform: scaleX(1.35); } 60% { transform: scaleX(.92); } 100% { transform: none; } }
+.football-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: football-spin 5s linear infinite; }
+@keyframes football-spin { to { transform: rotate(360deg); } }
+.football-num { transform-box: fill-box; transform-origin: 50% 50%; animation: bump .35s var(--pop); }

@@ -17,8 +17,8 @@ export function route(n: number, darts: number, out: Out): Hit[] | null {
   if (memo.has(k)) return memo.get(k)!;
   let best: Hit[] | null = null, cost = Infinity;
   const lasts = out === 'straight' ? [...nums.map(S), OB, ...DBL, ...nums.map(T)] : out === 'master' ? [...DBL, ...nums.map(T)] : DBL;
-  const w = (h: Hit) => h.n === 25 ? h.m === 2 ? 9 : 5 : h.m === 1 ? 1 : h.m === 3 ? 3 + (20 - h.n) * 0.25 : 5.5;
-  const last = (h: Hit) => w(h) + (h.m === 2 && h.n !== 25 ? DBL.findIndex(d => d.n === h.n) * 0.2 : 0);
+  const w = (h: Hit) => h.n === 25 ? h.m === 2 ? 14 : 5 : h.m === 1 ? 1 : h.m === 3 ? 3 + (20 - h.n) * 0.25 : 5.5;
+  const last = (h: Hit) => w(h) + (h.m === 2 && h.n !== 25 ? DBL.findIndex(d => d.n === h.n) * 0.35 + (h.n < 4 ? 1.5 : 0) : 0);
   const tryIt = (r: Hit[]) => {
     const c = r.slice(0, -1).reduce((a, h) => a + w(h) + 3, 0) + last(r[r.length - 1]);
     if (c < cost) { cost = c; best = r; }

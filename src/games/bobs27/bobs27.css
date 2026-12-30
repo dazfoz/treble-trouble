@@ -1,0 +1,5 @@
+.bobs27-target { transform-box: fill-box; transform-origin: 50% 50%; animation: bobs27-in .45s var(--pop); }
+@keyframes bobs27-in { from { transform: scale(.5) rotate(-20deg); } }
+.bobs27-pip { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .3s var(--pop); }
+.bobs27-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: bobs27-turn 24s linear infinite; }
+@keyframes bobs27-turn { to { transform: rotate(360deg); } }

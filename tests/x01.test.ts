@@ -46,3 +46,7 @@ it('counts a typed total, and a typed bust as nothing', () => {
   s.apply({ t: 's', v: 180 }); expect(s.typed).toBe(180); expect(s.turns[0].typed).toBe(180); s.apply({ t: 'n' }); expect(s.typed).toBeNull();
   s.apply({ t: 's', v: 140 }); expect(s.typed).toBe(0); expect(s.s.left[0]).toBe(121);
 });
+it('suggests routes a darts player would recognise', () => {
+  const r = (n: number) => route(n, 3, 'double')!.map(h => 'SDT'[h.m - 1] + h.n).join(' ');
+  expect(r(170)).toBe('T20 T20 D25'); expect(r(100)).toBe('T20 D20'); expect(r(64)).toBe('T16 D8'); expect(r(81)).toBe('T19 D12'); expect(r(40)).toBe('D20'); expect(r(60)).toBe('S20 D20');
+});
