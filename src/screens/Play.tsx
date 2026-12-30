@@ -8,7 +8,7 @@ import { Face } from '../ui/faces';
 import { setCanvas } from '../ui/fx';
 import { settings } from '../store/store';
 import { act, autoLeft, callout, cur, dismissCallout, editing, fixDart, leave, park, pause, sess, showResults, stepUp, tick, undo } from '../store/play';
-import { sfx } from '../audio/audio';
+import { clearCaller, sfx, stopRiff } from '../audio/audio';
 import { Results } from './Results';
 
 export function Play() {
@@ -41,7 +41,7 @@ export function Play() {
         <h1>{def.name}</h1>
         {l.night && <span class="nightno">Game {Math.min(l.night.i + 1, l.night.games.length)} of {l.night.games.length}</span>}
         <span class="sp" />
-        <Btn kind="round" label={settings.value.sound ? 'Mute sounds' : 'Unmute sounds'} onClick={() => { const on = !settings.value.sound; settings.value = { ...settings.value, sound: on, voice: on }; }}><Icon n={settings.value.sound ? 'sound' : 'mute'} /></Btn>
+        <Btn kind="round" label={settings.value.sound ? 'Mute sounds' : 'Unmute sounds'} onClick={() => { const on = !settings.value.sound; settings.value = { ...settings.value, sound: on, voice: on }; if (!on) { stopRiff(); clearCaller(); } }}><Icon n={settings.value.sound ? 'sound' : 'mute'} /></Btn>
         <Btn onClick={() => open('rules')}><Icon n="rules" />Rules</Btn>
         <Btn kind="mustard" disabled={!s.canUndo()} onClick={undo}><Icon n="undo" />Undo</Btn>
       </header>

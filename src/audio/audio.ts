@@ -20,17 +20,18 @@ function build() {
 
 /** Call from any tap. Never awaited: resume() can hang in home-screen apps. */
 export function wake() {
-  if (!ctx) { build(); primeVoice(); }
+  if (!ctx) { build(); }
+  primeVoice();
   const as = (navigator as any).audioSession;
   if (as) try { as.type = settings.value.ignoreMute ? 'playback' : 'ambient'; } catch { /* unsupported type */ }
   if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
 }
 /** For the "sound's gone quiet" button: iOS sometimes reports running while silent. */
-export function rebuildAudio() { stopMusic(); ctx?.close().catch(() => {}); ctx = null; wake(); sfx('great'); }
+export function rebuildAudio() { stopMusic(); stopRiff(); clearCaller(); ctx?.close().catch(() => {}); ctx = null; wake(); sfx('great'); }
 export function setVolume(v: number) { if (ctx) out.gain.value = v; }
 
-type Env = { a?: number; d: number; g?: number; at?: number };
-function tone(f: number, e: Env & { type?: OscillatorType; to?: number }) {
+type Env = { a?: number; d: number; g?: number; at?: number; bus?: AudioNode; hold?: number };
+function tone(f: number, e: Env & { type?: OscillatorType; to?: number; filter?: number }) {
   if (!ctx) return;
   const t = ctx.currentTime + (e.at ?? 0), o = ctx.createOscillator(), g = ctx.createGain();
   o.type = e.type ?? 'triangle';
@@ -38,8 +39,10 @@ function tone(f: number, e: Env & { type?: OscillatorType; to?: number }) {
   if (e.to) o.frequency.exponentialRampToValueAtTime(e.to, t + e.d);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(e.g ?? 0.3, t + (e.a ?? 0.005));
+  if (e.hold && e.d * e.hold > (e.a ?? 0.005)) g.gain.linearRampToValueAtTime((e.g ?? 0.3) * 0.72, t + e.d * e.hold);
   g.gain.exponentialRampToValueAtTime(0.0001, t + e.d);
-  o.connect(g).connect(out); o.start(t); o.stop(t + e.d + 0.05);
+  if (e.filter) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = e.filter; o.connect(f).connect(g); } else o.connect(g);
+  g.connect(e.bus ?? out); o.start(t); o.stop(t + e.d + 0.05);
 }
 function noise(e: Env & { f: number; q?: number; to?: number; type?: BiquadFilterType }) {
   if (!ctx) return;
@@ -50,7 +53,7 @@ function noise(e: Env & { f: number; q?: number; to?: number; type?: BiquadFilte
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(e.g ?? 0.3, t + (e.a ?? 0.005));
   g.gain.exponentialRampToValueAtTime(0.0001, t + e.d);
-  s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + e.d + 0.05);
+  s.connect(b).connect(g).connect(e.bus ?? out); s.start(t, Math.random()); s.stop(t + e.d + 0.05);
 }
 const seq = (fs: number[], step: number, o: Env & { type?: OscillatorType }) => fs.forEach((f, i) => f && tone(f, { ...o, at: (o.at ?? 0) + i * step }));
 
@@ -96,22 +99,64 @@ const BANK: Record<Sfx, () => void> = {
 };
 export function sfx(k: Sfx) { if (settings.value.sound && ctx) BANK[k]?.(); }
 
-/* --- Walk-on riffs: one per player, played when they win or are picked --- */
-export const RIFFS: { name: string; bpm: number; n: (number | 0)[] }[] = [
-  { name: 'Strut', bpm: 208, n: [262, 0, 262, 311, 0, 349, 370, 392] },
-  { name: 'Fanfare', bpm: 230, n: [392, 392, 392, 523, 0, 392, 523, 659] },
-  { name: 'Disco', bpm: 250, n: [440, 880, 440, 880, 392, 784, 349, 698] },
-  { name: 'Knees-up', bpm: 280, n: [523, 659, 784, 659, 880, 784, 659, 523] },
-  { name: 'Villain', bpm: 170, n: [147, 0, 147, 156, 147, 0, 208, 196] },
-  { name: 'Arcade', bpm: 330, n: [523, 784, 1046, 784, 1175, 1046, 1568, 0] },
-  { name: 'Western', bpm: 240, n: [587, 784, 587, 784, 587, 0, 466, 523] },
-  { name: 'Moonwalk', bpm: 200, n: [220, 262, 294, 330, 294, 262, 220, 196] },
+/* --- Original walk-on themes, arranged for the bar rather than arcade bleeps. --- */
+interface Riff { name: string; bpm: number; n: number[]; lead: OscillatorType; minor: boolean; groove: 'funk' | 'rock' | 'dance' | 'march' | 'swing' }
+export const RIFFS: Riff[] = [
+  { name: 'Strut', bpm: 108, n: [262, 0, 262, 311, 0, 349, 370, 392], lead: 'sawtooth', minor: true, groove: 'funk' },
+  { name: 'Fanfare', bpm: 124, n: [392, 392, 392, 523, 0, 392, 523, 659], lead: 'sawtooth', minor: false, groove: 'march' },
+  { name: 'Disco', bpm: 126, n: [440, 880, 440, 880, 392, 784, 349, 698], lead: 'triangle', minor: false, groove: 'dance' },
+  { name: 'Knees-up', bpm: 132, n: [523, 659, 784, 659, 880, 784, 659, 523], lead: 'triangle', minor: false, groove: 'swing' },
+  { name: 'Villain', bpm: 94, n: [147, 0, 147, 156, 147, 0, 208, 196], lead: 'sawtooth', minor: true, groove: 'rock' },
+  { name: 'Arcade', bpm: 150, n: [523, 784, 1046, 784, 1175, 1046, 1568, 0], lead: 'square', minor: false, groove: 'dance' },
+  { name: 'Western', bpm: 117, n: [587, 784, 587, 784, 587, 0, 466, 523], lead: 'triangle', minor: false, groove: 'swing' },
+  { name: 'Moonwalk', bpm: 110, n: [220, 262, 294, 330, 294, 262, 220, 196], lead: 'triangle', minor: true, groove: 'funk' },
 ];
+let riffBus: GainNode | null = null, riffEnd: ReturnType<typeof setTimeout> | undefined;
+let callerAudible = false;
+function duckRiff(on: boolean) {
+  callerAudible = on;
+  if (!ctx || !riffBus) return;
+  riffBus.gain.setTargetAtTime(on ? 0.27 : 0.82, ctx.currentTime, 0.06);
+}
+export function stopRiff() {
+  clearTimeout(riffEnd);
+  if (riffBus) {
+    const old = riffBus; riffBus = null;
+    if (ctx) old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.025);
+    setTimeout(() => { try { old.disconnect(); } catch { /* already closed */ } }, 100);
+  }
+}
+function bassPitch(f: number) { while (f > 125) f /= 2; while (f < 55) f *= 2; return f; }
 export function riff(i: number) {
-  if (!settings.value.sound) return;
-  const r = RIFFS[i % RIFFS.length], st = 60 / r.bpm;
-  seq(r.n as number[], st, { d: st * 1.4, g: 0.16, type: 'square' });
-  seq(r.n.map(x => x / 2), st, { d: st * 1.2, g: 0.2 });
+  if (!settings.value.sound || !ctx) return;
+  const r = RIFFS[Number.isInteger(i) && i >= 0 ? i % RIFFS.length : 0], st = 30 / r.bpm;
+  stopRiff();
+  const bus = ctx.createGain(); riffBus = bus; bus.gain.value = callerAudible ? 0.27 : 0.82; bus.connect(out);
+  const root = bassPitch(r.n.find(Boolean) ?? 262), swing = r.groove === 'swing' || r.groove === 'funk';
+  const chords = [1, 2 ** ((r.minor ? 3 : 4) / 12), 2 ** (7 / 12)];
+  for (let k = 0; k < 16; k++) {
+    const at = 0.04 + k * st + (swing && k % 2 ? st * 0.16 : 0), note = r.n[k % 8];
+    if (note) {
+      tone(note, { at, d: st * 0.97, g: 0.19, a: 0.014, hold: 0.55, type: r.lead, filter: r.groove === 'rock' ? 2100 : 3200, bus });
+      tone(note * (k >= 8 ? 1.5 : 1.003), { at: at + 0.012, d: st * 0.72, g: 0.035, type: 'triangle', bus });
+    }
+    if (r.groove === 'dance' ? k % 2 === 0 : [0, 3, 4, 7].includes(k % 8)) {
+      tone(115, { at, to: 46, d: 0.14, g: 0.34, type: 'sine', bus });
+      const low = bassPitch(note || root);
+      tone(low, { at, d: st * 1.4, g: 0.19, hold: 0.4, type: 'triangle', bus });
+      tone(low * 2, { at, d: st * 0.9, g: 0.055, hold: 0.26, type: 'triangle', bus });
+    }
+    if (k % 4 === 2 || (r.groove === 'march' && k % 8 === 7)) {
+      noise({ at, f: 1550, q: 0.6, d: 0.13, g: 0.14, bus });
+      tone(180, { at, to: 110, d: 0.065, g: 0.07, bus });
+    }
+    noise({ at, f: 7500, type: 'highpass', d: k % 2 ? 0.09 : 0.035, g: k % 2 ? 0.035 : 0.025, bus });
+    if ([1, 6, 9, 14].includes(k)) for (const m of chords) tone(root * 4 * m, { at, d: st * 0.87, g: 0.042, a: 0.016, hold: 0.43, type: r.groove === 'rock' ? 'sawtooth' : 'triangle', filter: 1900, bus });
+  }
+  const endAt = 16 * st + 0.04;
+  for (const m of chords) tone(root * 4 * m, { at: endAt, d: 0.65, g: 0.08, a: 0.025, hold: 0.4, type: r.lead, filter: 2400, bus });
+  tone(root, { at: endAt, d: 0.5, g: 0.17, type: 'triangle', bus });
+  riffEnd = setTimeout(() => { if (riffBus === bus) { riffBus = null; bus.disconnect(); } }, (endAt + 0.85) * 1000);
 }
 
 /* --- Background funk: a two-bar bass, hats and a rhodes stab, scheduled ahead --- */
@@ -136,35 +181,54 @@ export function startMusic() {
 }
 export function stopMusic() { clearInterval(timer); timer = undefined; }
 
-/* --- The caller --- */
-let voice: SpeechSynthesisVoice | null = null;
+/* --- Caller: prefer downloaded English voices, offer delivery styles, protect big calls. --- */
+let primed = false;
 export function voices(): SpeechSynthesisVoice[] {
-  return typeof speechSynthesis === 'undefined' ? [] : speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+  return typeof speechSynthesis === 'undefined' ? [] : speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en'));
 }
-function pick() {
-  const vs = voices();
-  voice = vs.find(v => v.name === settings.value.voiceName)
-    ?? vs.find(v => v.lang === 'en-GB' && /daniel|arthur|george|ryan/i.test(v.name)) ?? vs.find(v => v.lang === 'en-GB') ?? vs[0] ?? null;
+export function pickVoice(vs: SpeechSynthesisVoice[], selected: string): SpeechSynthesisVoice | null {
+  return vs.find(v => v.voiceURI === selected || v.name === selected) ?? [...vs].sort((a, b) => voiceScore(b) - voiceScore(a))[0] ?? null;
+}
+function voiceScore(v: SpeechSynthesisVoice) {
+  return (v.localService ? 100 : 0) + (v.lang.toLowerCase() === 'en-gb' ? 40 : 0)
+    + (/premium|enhanced|natural/i.test(v.name) ? 20 : 0) + (/daniel|arthur|george|ryan/i.test(v.name) ? 10 : 0);
+}
+export function callerDelivery(style: string, hype: boolean) {
+  if (style === 'calm') return { rate: 0.98, pitch: 1.0 };
+  if (style === 'pub') return { rate: hype ? 0.9 : 1.02, pitch: hype ? 1.08 : 1.0 };
+  return { rate: hype ? 0.81 : 1.02, pitch: hype ? 0.83 : 0.97 };
 }
 function primeVoice() {
-  if (typeof speechSynthesis === 'undefined') return;
-  pick();
-  speechSynthesis.addEventListener?.('voiceschanged', pick);
+  if (primed || typeof speechSynthesis === 'undefined') return;
+  primed = true;
   const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
 }
-let sayTimer: ReturnType<typeof setTimeout>;
-/** Speaks the latest call, replacing whatever was being said. */
+let sayTimer: ReturnType<typeof setTimeout> | undefined, fallback: ReturnType<typeof setTimeout> | undefined;
+let callId = 0, important = false, queued = '';
+export function clearCaller() {
+  ++callId; clearTimeout(sayTimer); clearTimeout(fallback); important = false; queued = ''; duckRiff(false);
+  if (typeof speechSynthesis !== 'undefined' && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+}
+/** Routine scores may be replaced, but the next-player call waits for big results. */
 export function say(text: string, hype = false) {
-  if (!settings.value.voice || typeof speechSynthesis === 'undefined') return;
-  clearTimeout(sayTimer);
+  if (!settings.value.voice || typeof speechSynthesis === 'undefined' || !text.trim()) return;
+  if (important && !hype) { queued = text; return; }
+  const id = ++callId; clearTimeout(sayTimer); clearTimeout(fallback); queued = ''; important = hype;
   const busy = speechSynthesis.speaking || speechSynthesis.pending;
   if (busy) speechSynthesis.cancel();
-  // Speaking straight after cancel() is dropped on iPadOS, so leave a gap.
+  const done = () => {
+    if (id !== callId) return;
+    ++callId; clearTimeout(fallback); important = false; duckRiff(false);
+    const next = queued; queued = ''; if (next) say(next);
+  };
+  // Safari may drop speech dispatched immediately after cancel().
   sayTimer = setTimeout(() => {
-    pick();
-    const u = new SpeechSynthesisUtterance(text);
-    if (voice) { u.voice = voice; u.lang = voice.lang; }
-    u.rate = hype ? 0.85 : 1.05; u.pitch = hype ? 1.25 : 1; u.volume = settings.value.volume;
-    speechSynthesis.speak(u);
-  }, busy ? 120 : 0);
+    if (id !== callId || !settings.value.voice) { done(); return; }
+    const u = new SpeechSynthesisUtterance(text), v = pickVoice(voices(), settings.value.voiceName);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    Object.assign(u, callerDelivery(settings.value.callerStyle, hype)); u.volume = settings.value.volume;
+    u.onend = done; u.onerror = done; duckRiff(true);
+    fallback = setTimeout(done, Math.max(2500, Math.min(12000, text.length * 120 + 1000)));
+    try { speechSynthesis.speak(u); } catch { done(); }
+  }, busy ? 140 : 0);
 }

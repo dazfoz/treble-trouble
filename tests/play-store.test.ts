@@ -5,7 +5,7 @@ import { gameById } from '../src/games/registry';
 import { act, commit, leave, nightNext, pause, rematch, sess, startGame } from '../src/store/play';
 import { history, live, players, settings, tallies, type Live, type Player } from '../src/store/store';
 
-vi.mock('../src/audio/audio', () => ({ sfx: vi.fn(), say: vi.fn(), riff: vi.fn() }));
+vi.mock('../src/audio/audio', () => ({ sfx: vi.fn(), say: vi.fn(), riff: vi.fn(), clearCaller: vi.fn(), stopRiff: vi.fn() }));
 vi.mock('../src/ui/fx', () => ({ burst: vi.fn(), shake: vi.fn() }));
 
 const human: Player[] = [
@@ -61,4 +61,15 @@ describe('party-night reliability', () => {
     expect(nightNext().i).toBe(1); expect(nightNext().i).toBe(1);
     expect(live.value.v!.game).toBe('301'); expect(history.value).toHaveLength(1);
   });
+});
+
+it('plays walk-ons on first turns, not on repeated rounds; supports silent mode', async () => {
+  const { riff } = await import('../src/audio/audio');
+  const calls = vi.mocked(riff); calls.mockClear();
+  settings.value = { ...settings.value, walkOns: 'first', sound: true };
+  startGame(game()); expect(calls).toHaveBeenLastCalledWith(human[0].riff);
+  act({ t: 'n' }); expect(calls).toHaveBeenLastCalledWith(human[1].riff);
+  act({ t: 'n' }); expect(calls).toHaveBeenCalledTimes(2);
+  calls.mockClear(); settings.value = { ...settings.value, walkOns: 'off' };
+  startGame(game()); act({ t: 'n' }); expect(calls).not.toHaveBeenCalled();
 });

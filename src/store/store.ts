@@ -5,6 +5,7 @@ export interface Player { id: string; name: string; colour: string; face: number
 export interface Settings {
   sound: boolean; voice: boolean; music: boolean; ignoreMute: boolean;
   volume: number; input: 'board' | 'keys'; totals: boolean; auto: 0 | 3 | 6; motion: 'full' | 'calm'; voiceName: string;
+  callerStyle: 'arena' | 'pub' | 'calm'; walkOns: 'first' | 'every' | 'off';
 }
 export interface Tally {
   games: number; wins: number; darts: number; points: number;
@@ -39,7 +40,7 @@ function saved<T extends object>(key: string, def: T) {
 
 export const players = saved<Player[]>('players', []);
 export const settings = saved<Settings>('settings', {
-  sound: true, voice: true, music: false, ignoreMute: false, volume: 0.8, input: 'board', totals: false, auto: 3, motion: 'full', voiceName: '',
+  sound: true, voice: true, music: false, ignoreMute: false, volume: 0.8, input: 'board', totals: false, auto: 3, motion: 'full', voiceName: '', callerStyle: 'arena', walkOns: 'first',
 });
 export const tallies = saved<Record<string, Tally>>('tallies', {});
 export const history = saved<Result[]>('history', []);
