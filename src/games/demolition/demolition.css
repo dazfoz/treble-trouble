@@ -1,0 +1,10 @@
+.dmo-hit { animation: dmo-thud .45s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dmo-thud { 0% { transform: translateY(-22px) scaleY(1.06); } 45% { transform: translateY(0) scaleY(.95); } }
+.dmo-oops { animation: dmo-wobble .6s; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dmo-wobble { 15% { transform: rotate(-6deg); } 35% { transform: rotate(5deg); } 55% { transform: rotate(-3deg); } 75% { transform: rotate(2deg); } }
+.dmo-up { animation: dmo-up .5s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dmo-up { 0% { transform: scaleY(.8); } }
+.dmo-dust { animation: dmo-dust .7s ease-out both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dmo-dust { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+.dmo-ball { animation: dmo-swing 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes dmo-swing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }

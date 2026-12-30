@@ -14,9 +14,9 @@ function demo(id: string, n: number, turns: number, opts: object) {
   for (let guard = 0, t = 0; t < turns && !s.g.over && guard < 5000; guard++) {
     if (s.g.awaiting) { s.apply({ t: 'n' }); t++; continue; }
     const c = def.choices?.(s.s, s.g).length ? def.botChoice?.(s.s, s.g) : null;
-    if (c) s.apply({ t: 'c', v: c }); else s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 12) });
+    if (c) s.apply({ t: 'c', v: c }); else s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 30) });
   }
-  if (!s.g.over) s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 12) });
+  if (!s.g.over) s.apply({ t: 'd', h: botThrow(def.aim(s.s, s.g), 30) });
   s.takeFx(); tick.value++;
 }
 Object.assign(window, { tt: { go, demo, get sess() { return sess; }, get cur() { return cur; } } });

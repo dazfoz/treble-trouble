@@ -1,0 +1,9 @@
+.hst-in { animation: hst-in .35s var(--pop); transform-box: fill-box; transform-origin: 50% 80%; }
+@keyframes hst-in { 40% { transform: scale(1.1, .92); } }
+.hst-trip { animation: hst-trip .6s; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes hst-trip { 10% { transform: rotate(-9deg); } 30% { transform: rotate(8deg); } 50% { transform: rotate(-6deg); } 70% { transform: rotate(4deg); } }
+.hst-bell { animation: hst-ring .12s linear 8 alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes hst-ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.hst-a { animation: pop .35s var(--pop) backwards; transform-box: fill-box; transform-origin: center; }
+.hst-paid { animation: hst-paid .7s cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes hst-paid { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(60px, -260px); opacity: 0; } }

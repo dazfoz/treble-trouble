@@ -1,0 +1,9 @@
+.zom-z { transition: transform .7s cubic-bezier(.4, 0, .3, 1); }
+.zom-in { animation: zom-rise .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes zom-rise { from { transform: scale(.2); opacity: 0; } }
+.zom-sway { animation: zom-sway 1.3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes zom-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.zom-hurt { animation: zom-hurt .45s; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes zom-hurt { 20% { transform: translateX(16px) rotate(14deg); } 55% { transform: translateX(-6px) rotate(-8deg); } }
+.zom-bit { animation: zom-bit .6s; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes zom-bit { 15% { transform: translateX(-8px) rotate(-3deg); } 35% { transform: translateX(8px) rotate(3deg); } 55% { transform: translateX(-5px); } 75% { transform: translateX(4px); } }

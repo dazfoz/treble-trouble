@@ -1,0 +1,11 @@
+.snk-c { animation: snk-hop 1s cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes snk-hop {
+  0% { transform: translate(var(--x0), var(--y0)); }
+  40%, 52% { transform: translate(var(--x1), var(--y1)) scale(1.25); }
+  100% { transform: translate(var(--x2), var(--y2)); }
+}
+.snk-me { animation: snk-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes snk-pulse { to { transform: scale(1.18); } }
+.snk-lit { animation: bump .45s var(--pop); transform-box: fill-box; transform-origin: center; }
+.snk-tongue { animation: snk-flick 2.4s steps(1) infinite; }
+@keyframes snk-flick { 0%, 80% { opacity: 0; } 82%, 96% { opacity: 1; } }

@@ -1,0 +1,6 @@
+.cst-b { animation: cst-drop .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes cst-drop { from { transform: translateY(-70px); opacity: 0; } }
+.cst-hit { animation: cst-shake .5s; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes cst-shake { 15% { transform: rotate(-5deg) translateX(-7px); } 40% { transform: rotate(4deg) translateX(6px); } 65% { transform: rotate(-2deg); } }
+.cst-flag { animation: cst-wave 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; }
+@keyframes cst-wave { to { transform: skewY(-10deg); } }
