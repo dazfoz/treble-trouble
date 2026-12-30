@@ -123,11 +123,11 @@ export const cricket: GameDef<Cricket> = {
     return open.length <= 4 ? `Close ${open.map(rowName).join(', ')}` : 'Three marks closes a number';
   },
   paint(s, g) {
-    const p = g.p, lit: string[] = [], tint: Record<string, string> = {};
+    const p = g.p, lit: string[] = [];
     NUMS.forEach((n, i) => {
       if (s.marks[p][i] < 3 || (mode(g) !== 'none' && liveFor(s, p, i))) lit.push(String(n));
     });
-    return { lit, tint };
+    return { lit };
   },
   aim(s, g): Hit {
     const p = g.p, md = mode(g), all = g.names.map((_, i) => i);
@@ -142,7 +142,7 @@ export const cricket: GameDef<Cricket> = {
     }
     return live.length ? bed(live[0]) : S(20);
   },
-  stats: (s, p) => ({
-    'Marks per round': s.turns[p] ? s.got[p] / s.turns[p] : 0, 'Best turn (marks)': s.best[p], Points: s.pts[p],
+  stats: (s, p, g) => ({
+    'Marks per round': s.turns[p] ? s.got[p] / s.turns[p] : 0, 'Best turn (marks)': s.best[p], ...(mode(g) === 'standard' && g.n > 1 ? { Points: s.pts[p] } : {}),
   }),
 };

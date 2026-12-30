@@ -1,0 +1,8 @@
+.sh-gong { animation: sh-swing .7s var(--pop); transform-origin: 150px 40px; }
+@keyframes sh-swing { from { transform: rotate(-9deg); } 45% { transform: rotate(5deg); } }
+.sh-lamp { transform-origin: 0 78px; transform-box: view-box; }
+.sh-lamp.on { animation: sh-light .45s var(--pop); }
+.sh-lamp.hot { animation: sh-hot .5s ease-in-out infinite alternate; }
+@keyframes sh-light { from { transform: scale(.55); } 50% { transform: scale(1.12) rotate(6deg); } }
+@keyframes sh-hot { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.sh-turn { animation: bump .3s var(--pop); transform-origin: 80px 0; transform-box: view-box; }

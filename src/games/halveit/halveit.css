@@ -1,0 +1,9 @@
+.hv-target { animation: hv-in .35s var(--pop); transform-origin: 220px 246px; }
+@keyframes hv-in { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
+.hv-cleaver { transform-origin: 0 -150px; transform-box: view-box; transition: transform .35s var(--pop), opacity .3s; }
+.hv-cleaver.wait { animation: hv-wait 1.1s ease-in-out infinite alternate; }
+.hv-cleaver.safe { transform: translateY(-14px) rotate(24deg); opacity: .38; }
+.hv-cleaver.chop { animation: hv-chop .55s cubic-bezier(.5, 0, .9, .4) both; }
+@keyframes hv-wait { from { transform: rotate(-7deg); } to { transform: rotate(5deg); } }
+@keyframes hv-chop { 0% { transform: rotate(30deg) translateY(-30px); } 55% { transform: rotate(-58deg) translateY(30px); } 70% { transform: rotate(-50deg) translateY(26px); } 100% { transform: rotate(-56deg) translateY(30px); } }
+.hv-num { animation: bump .3s var(--pop); transform-origin: 200px 0; transform-box: view-box; }

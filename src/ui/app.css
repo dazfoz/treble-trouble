@@ -140,9 +140,12 @@ ul, ol { list-style: none; }
 .rail li.on b { font-size: 76px; animation: bump .3s var(--pop); }
 .rail li.on .rn { font-size: 21px; }
 .rail li.dead { opacity: .5; } .rail li.dead .rn { text-decoration: line-through; }
-.rail.n5 .face, .rail.n6 .face, .rail.n7 .face, .rail.n8 .face { width: 30px !important; height: 30px !important; }
-.rail.n6 li:not(.on), .rail.n7 li:not(.on), .rail.n8 li:not(.on) { padding: 6px; } .rail.n6 li:not(.on) b, .rail.n7 li:not(.on) b, .rail.n8 li:not(.on) b { font-size: 30px; } .rail.n7 .rn, .rail.n8 .rn { font-size: 14px; }
-.rail.n7 li:not(.on) .face, .rail.n8 li:not(.on) .face { display: none; } .rail.n7 li:not(.on) .rn, .rail.n8 li:not(.on) .rn { grid-column: 1 / -1; }
+.rail.n4 li:not(.on) .face, .rail.n5 li:not(.on) .face { display: none; } .rail.n4 li:not(.on) .rn, .rail.n5 li:not(.on) .rn { grid-column: 1 / -1; }
+.rail.n5 li:not(.on) b { font-size: 38px; } .rail.n5 li { padding: 6px 8px; }
+/* six or more: two rows of name-and-score strips */
+.rail.n6, .rail.n7, .rail.n8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .rail.n6 { grid-template-columns: repeat(3, 1fr); }
+.rail:is(.n6, .n7, .n8) li { display: flex; align-items: center; gap: 4px; padding: 2px 7px; height: 60px; border-radius: 14px; } .rail:is(.n6, .n7, .n8) :is(.face, small) { display: none; }
+.rail:is(.n6, .n7, .n8) .rn { flex: 1; min-width: 0; font-size: 16px; font-stretch: 78%; letter-spacing: -.01em; } .rail:is(.n6, .n7, .n8) b { font-size: 29px; overflow: visible; font-stretch: 75%; letter-spacing: -.03em; } .rail:is(.n6, .n7, .n8) li.on b { font-size: 33px; } .rail:is(.n6, .n7, .n8) li.on .rn { font-size: 18px; }
 @keyframes bump { 40% { transform: scale(1.12); } }
 @keyframes pop { from { transform: scale(0); } }
 .stage { flex: 1; min-height: 0; min-width: 0; position: relative; }

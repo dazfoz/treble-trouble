@@ -1,0 +1,5 @@
+.nx-piece.new { animation: nx-stamp .4s var(--pop); }
+@keyframes nx-stamp { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } }
+.nx-line { animation: nx-line .5s .25s both; }
+@keyframes nx-line { from { opacity: 0; transform: scale(.9); } }
+.nx-line { transform-origin: 305px 260px; transform-box: view-box; }

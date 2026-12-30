@@ -1,0 +1,4 @@
+.hs-num { animation: bump .3s var(--pop); transform-origin: 449px 172px; transform-box: view-box; }
+.hs-bell { transform-origin: 145px 8px; transform-box: view-box; }
+.hs-bell.ring { animation: hs-ring .22s ease-in-out 8 alternate; }
+@keyframes hs-ring { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }

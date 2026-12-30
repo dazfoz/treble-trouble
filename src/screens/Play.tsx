@@ -81,9 +81,9 @@ export function Play() {
           {ed !== null ? <Btn onClick={() => { editing.value = null; }}>Leave it as {label(g.darts[ed])}</Btn> : <>
             {choices.map(c => <Btn key={c.v} kind="go2" onClick={() => act({ t: 'c', v: c.v })}>{c.label}</Btn>)}
             {!blocked && !g.darts.length && canTotal && <Btn onClick={() => { settings.value = { ...settings.value, totals: !totals }; }}>{totals ? 'Score each dart' : 'Type the total'}</Btn>}
-            {!onTotal && !bot && <Btn onClick={() => { settings.value = { ...settings.value, input: mode === 'board' ? 'keys' : 'board' }; }}>{mode === 'board' ? 'Use keys' : 'Use board'}</Btn>}
+            {!onTotal && !bot && !choices.length && <Btn onClick={() => { settings.value = { ...settings.value, input: mode === 'board' ? 'keys' : 'board' }; }}>{mode === 'board' ? 'Use keys' : 'Use board'}</Btn>}
             {!blocked && !onTotal && mode === 'board' && <Btn onClick={() => hit({ n: 0, m: 0 })}>Miss</Btn>}
-            {!blocked && !onTotal && !!g.darts.length && <Btn onClick={() => act({ t: 'n' })}>End turn</Btn>}
+            {!blocked && !onTotal && !choices.length && !!g.darts.length && <Btn onClick={() => act({ t: 'n' })}>End turn</Btn>}
           </>}
         </footer>
       </section>

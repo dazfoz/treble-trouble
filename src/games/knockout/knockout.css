@@ -1,0 +1,7 @@
+.ko-bag { transform-origin: 448px 28px; transform-box: view-box; animation: ko-sway 2.4s ease-in-out infinite alternate; }
+.ko-bag.hit { animation: ko-hit .9s var(--pop) both; }
+@keyframes ko-sway { from { transform: rotate(-1.500deg); } to { transform: rotate(1.500deg); } }
+@keyframes ko-hit { 0% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(-4deg); } 100% { transform: rotate(-7deg); } }
+.ko-punch { animation: ko-punch .4s var(--pop); }
+@keyframes ko-punch { 0% { transform: translateX(-60px); } 40% { transform: translateX(34px); } }
+.ko-num { animation: bump .3s var(--pop); transform-origin: 0 0; transform-box: view-box; }
