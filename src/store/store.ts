@@ -18,7 +18,7 @@ export interface Result {
 }
 export interface Live {
   game: string; opts: Record<string, string | number>; seed: number; first: number;
-  players: Player[]; log: Action[]; night?: Night;
+  players: Player[]; log: Action[]; night?: Night; committed?: boolean;
 }
 export interface Night { games: string[]; i: number; points: number[]; players: string[] }
 

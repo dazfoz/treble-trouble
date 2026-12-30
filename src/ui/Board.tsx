@@ -28,6 +28,7 @@ interface Props {
 }
 export function Board({ paint, colours = [], darts = [], dartColour = '#ffc23d', onHit, disabled }: Props) {
   const ref = useRef<SVGSVGElement>(null);
+  const pointer = useRef<number | null>(null);
   const [aim, setAim] = useState<Hit | null>(null);
   const lit = paint?.lit?.length ? new Set(paint.lit) : undefined;
   const look = (keys: string[]) => {
@@ -42,12 +43,19 @@ export function Board({ paint, colours = [], darts = [], dartColour = '#ffc23d',
     return hitAt(Math.round((e.clientX - r.left - r.width / 2) * k), Math.round((e.clientY - r.top - r.height / 2) * k), DRAWN);
   };
   const down = (e: PointerEvent) => {
-    if (disabled || !onHit) return;
-    e.preventDefault(); (e.target as Element).setPointerCapture?.(e.pointerId); setAim(at(e));
+    if (disabled || !onHit || pointer.current !== null || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault(); pointer.current = e.pointerId;
+    ref.current?.setPointerCapture?.(e.pointerId); setAim(at(e));
   };
   const up = (e: PointerEvent) => {
-    if (!aim) return;
-    const h = at(e); setAim(null); onHit?.(h);
+    if (pointer.current !== e.pointerId) return;
+    pointer.current = null;
+    const h = at(e); setAim(null);
+    if (!disabled) onHit?.(h);
+  };
+  const cancel = (e: PointerEvent) => {
+    if (pointer.current !== e.pointerId) return;
+    pointer.current = null; setAim(null);
   };
   const aimKey = aim && segKey(aim);
   const bed = (keys: string[], base: string) => ({
@@ -56,7 +64,7 @@ export function Board({ paint, colours = [], darts = [], dartColour = '#ffc23d',
   });
   return (
     <svg ref={ref} class={'board' + (disabled ? ' off' : '')} viewBox="-210 -210 420 420" role="img" aria-label="Dartboard. Tap where the dart landed."
-      onPointerDown={down} onPointerMove={e => aim && setAim(at(e))} onPointerUp={up} onPointerCancel={() => setAim(null)}>
+      onPointerDown={down} onPointerMove={e => pointer.current === e.pointerId && setAim(at(e))} onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}>
       <circle r="207" fill={INK} />
       <circle r="203" fill="none" stroke="#fff4dc" stroke-opacity=".16" stroke-width="1.5" />
       {BEDS.map(b => <path key={b.keys[0]} d={b.d} {...bed(b.keys, b.base)} />)}

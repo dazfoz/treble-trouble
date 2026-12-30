@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
-import { Btn, Burst, Icon, Poster, Seg } from '../ui/bits';
+import { Btn, Burst, Icon, Poster, Seg, Sheet } from '../ui/bits';
 import { GAMES, gameById } from '../games/registry';
 import { defaults } from '../engine/session';
-import { lastSetup } from '../store/store';
+import { lastSetup, live } from '../store/store';
 import { go, newSeed, startGame } from '../store/play';
 import { byId, PlayerPick, spreadColours } from './PlayerPick';
 
@@ -14,6 +14,7 @@ function draw(n: number, mix: string, count: number) {
 }
 export function NightSetup() {
   const [ids, setIds] = useState(() => lastSetup.value.ids.filter(byId));
+  const [replace, setReplace] = useState(false);
   const [count, setCount] = useState(5);
   const [mix, setMix] = useState('party');
   const n = Math.max(2, ids.length);
@@ -26,7 +27,7 @@ export function NightSetup() {
   };
   return (
     <main class="page"><Burst colour="#ff8fc0" cx="80%" cy="90%" />
-      <header class="phead"><Btn kind="round" label="Back to games" onClick={() => go({ s: 'home' })}><Icon n="back" /></Btn><h1>Party night</h1><span class="sp" /><Btn kind="go" disabled={ids.length < 2 || !games.length} onClick={start}>{ids.length < 2 ? 'Pick 2 players or more' : 'Start the night'}</Btn></header>
+      <header class="phead"><Btn kind="round" label="Back to games" onClick={() => go({ s: 'home' })}><Icon n="back" /></Btn><h1>Party night</h1><span class="sp" /><Btn kind="go" disabled={ids.length < 2 || !games.length} onClick={() => live.value.v ? setReplace(true) : start()}>{ids.length < 2 ? 'Pick 2 players or more' : 'Start the night'}</Btn></header>
       <div class="scroll">
         <p class="lead">A run of random games. One point for each win, and the most points takes the night.</p>
         <h2>Who’s in?</h2>
@@ -38,6 +39,7 @@ export function NightSetup() {
         <div class="posters">{games.map(id => <Poster key={id} mod={gameById(id)!} onClick={() => { const d = draw(n, mix, 99).find(x => !games.includes(x)); if (d) setGames(games.map(x => x === id ? d : x)); }} />)}</div>
         <p class="note">Tap a game to swap it for another.</p>
       </div>
+      {replace && <Sheet title="Replace the saved game?" onClose={() => setReplace(false)}><div class="stack"><p>Your previous game or party night will be lost.</p><Btn kind="mustard big" onClick={() => setReplace(false)}>Keep the saved game</Btn><Btn kind="big tomato" onClick={start}>Start the night</Btn></div></Sheet>}
     </main>
   );
 }

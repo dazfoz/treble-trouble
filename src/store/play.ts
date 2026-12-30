@@ -37,6 +37,8 @@ export function startGame(l: Live) {
   const mod = gameById(l.game);
   if (!mod) { live.value = { v: null }; go({ s: 'home' }); return; }
   stopTimers();
+  paused = false;
+  stepUp.value = null;
   cur = l;
   sess = new Session(mod.def, l.players.map(p => p.name), l.opts, l.seed, l.first, l.log);
   callout.value = null; editing.value = null;
@@ -114,10 +116,10 @@ function finish() {
 /** Line up whatever happens next without a tap: a bot's dart, or passing the oche on. */
 function schedule() {
   clearTimeout(botT); clearInterval(autoT); autoLeft.value = null;
-  if (!sess || sess.g.over || route.value.s !== 'play') return;
+  if (paused || !sess || sess.g.over || route.value.s !== 'play') return;
   const g = sess.g, bot = isBot(g.p);
   if (g.awaiting) {
-    if (bot) botT = setTimeout(() => act({ t: 'n', b: 1 }), 1500);
+    if (bot) botT = setTimeout(() => { if (!paused) act({ t: 'n', b: 1 }); }, 1500);
     else if (settings.value.auto) {
       autoLeft.value = settings.value.auto;
       autoT = setInterval(() => {
@@ -138,7 +140,11 @@ function schedule() {
 
 let paused = false;
 /** Hold bots and countdowns while a sheet such as the rules is open. */
-export function pause(on: boolean) { paused = on; if (!on) schedule(); }
+export function pause(on: boolean) {
+  paused = on;
+  if (on) { clearTimeout(botT); clearInterval(autoT); autoLeft.value = null; }
+  else schedule();
+}
 
 export function undo() {
   if (!sess?.undo()) return;
@@ -156,13 +162,13 @@ export function fixDart(i: number, h: Hit) {
 
 /** What each player earned in the finished game, before it is saved. */
 export function earned(): { p: number; id: string }[] {
-  if (!sess || !cur || !sess.g.over) return [];
+  if (!sess || !cur || !sess.g.over || cur.committed) return [];
   return cur.players.flatMap((pl, p) => pl.bot ? [] : newTrophies(sess!, p, tallies.value[pl.id] ?? blankTally(), !!cur!.players.find(q => q.bot === 'b5')).map(id => ({ p, id })));
 }
 
 /** Save the finished game into history and player stats. */
 export function commit() {
-  if (!sess || !cur || !sess.g.over) return;
+  if (!sess || !cur || !sess.g.over || cur.committed) return;
   const g = sess.g, s = sess, l = cur;
   const won = earned();
   const all = { ...tallies.value };
@@ -194,6 +200,7 @@ export function commit() {
     at: Date.now(), game: l.game, players: l.players.map(p => p.id), names: l.players.map(p => p.name),
     winners: [...g.winners], scores: l.players.map((_, p) => String(s.def.score(s.s, p, g).main)),
   }, ...history.value].slice(0, 200);
+  cur = { ...l, committed: true }; save();
 }
 
 export function leave() {
@@ -206,18 +213,22 @@ export function park() { stopTimers(); go({ s: 'home' }); }
 export const newSeed = () => (Math.random() * 2 ** 31) | 0;
 
 export function rematch() {
-  const l = cur!; commit();
-  startGame({ ...l, log: [], seed: newSeed(), first: (l.first + 1) % l.players.length });
+  if (!sess?.g.over || !cur) return;
+  const l = cur; commit();
+  startGame({ ...l, committed: false, log: [], seed: newSeed(), first: (l.first + 1) % l.players.length });
 }
 /** Party night: bank the point, then on to the next game (or the final table). */
 export function nightNext(): Night {
   const l = cur!, n = l.night!, w = sess!.g.winners;
+  if (!sess?.g.over || n.i >= n.games.length) return n;
   commit();
   const points = n.points.map((v, p) => v + (w.includes(p) ? 1 : 0));
   const night = { ...n, points, i: n.i + 1 };
   if (night.i < night.games.length) {
     const def = gameById(night.games[night.i])!.def;
     startGame({ game: def.id, opts: Object.fromEntries((def.options ?? []).map(o => [o.key, o.def])), seed: newSeed(), first: night.i % l.players.length, players: l.players, log: [], night });
+  } else {
+    cur = { ...cur!, night }; save(); tick.value++;
   }
   return night;
 }

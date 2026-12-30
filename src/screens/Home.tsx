@@ -22,7 +22,7 @@ export function Home() {
         {l && gameById(l.game) && (
           <button class="resume" onClick={() => startGame(l)}>
             <span class="rfaces">{l.players.slice(0, 4).map(p => <Face key={p.id} pl={p} size="38px" />)}</span>
-            <b>Resume {gameById(l.game)!.def.name}</b>
+            <b>{l.night && l.night.i >= l.night.games.length ? "Party night results" : l.night ? "Resume party night" : `Resume ${gameById(l.game)!.def.name}`}</b>
           </button>
         )}
         <Btn kind="big mustard" onClick={() => go({ s: 'night' })}><Icon n="cup" />Party night</Btn>

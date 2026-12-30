@@ -13,7 +13,7 @@ import { Results } from './Results';
 
 export function Play() {
   void tick.value;
-  const [sheet, setSheet] = useState<'' | 'rules' | 'menu'>('');
+  const [sheet, setSheet] = useState<'' | 'rules' | 'menu' | 'end'>('');
   const turns = useRef({ p: -1, n: 0 });
   const s = sess!, l = cur!;
   if (!s || !l) return null;
@@ -39,7 +39,7 @@ export function Play() {
       <header class="bar">
         <Btn kind="round" label="Pause menu" onClick={() => open('menu')}><Icon n="close" /></Btn>
         <h1>{def.name}</h1>
-        {l.night && <span class="nightno">Game {l.night.i + 1} of {l.night.games.length}</span>}
+        {l.night && <span class="nightno">Game {Math.min(l.night.i + 1, l.night.games.length)} of {l.night.games.length}</span>}
         <span class="sp" />
         <Btn kind="round" label={settings.value.sound ? 'Mute sounds' : 'Unmute sounds'} onClick={() => { const on = !settings.value.sound; settings.value = { ...settings.value, sound: on, voice: on }; }}><Icon n={settings.value.sound ? 'sound' : 'mute'} /></Btn>
         <Btn onClick={() => open('rules')}><Icon n="rules" />Rules</Btn>
@@ -97,10 +97,17 @@ export function Play() {
           <div class="stack">
             <Btn kind="mustard big" onClick={close}>Carry on</Btn>
             <Btn kind="big" onClick={() => { setSheet(''); pause(false); park(); }}>Save it and go to the menu</Btn>
-            <Btn kind="big tomato" onClick={() => { setSheet(''); pause(false); leave(); }}>End this game</Btn>
+            <Btn kind="big tomato" onClick={() => { setSheet('end'); }}>End this game</Btn>
           </div>
         </Sheet>
       )}
+      {sheet === 'end' && <Sheet title="End this game?" onClose={close}>
+        <div class="stack"><p>This game and any unfinished party night will be lost.</p>
+          <Btn kind="mustard big" onClick={close}>Carry on</Btn>
+          <Btn kind="big" onClick={() => { setSheet(''); park(); }}>Save it and go to the menu</Btn>
+          <Btn kind="big tomato" onClick={leave}>End game without saving</Btn>
+        </div>
+      </Sheet>}
     </main>
   );
 }
