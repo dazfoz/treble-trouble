@@ -13,7 +13,8 @@ export function Results() {
   const [table, setTable] = useState<Night | null>(null);
   const [got] = useState(earned);
   useEffect(() => { if (got.length) setTimeout(() => sfx('great'), 900); }, []);
-  if (table) return <NightTable night={table} />;
+  const finalNight = table ?? (l.night && l.night.i >= l.night.games.length ? l.night : null);
+  if (finalNight) return <NightTable night={finalNight} />;
   const all = w.length === l.players.length && w.length > 1;
   const title = s.def.coop ? w.length ? 'You did it!' : 'Beaten!' : !w.length ? l.players.length > 1 ? 'Nobody wins' : 'Game over'
     : l.players.length === 1 ? 'Finished!' : w.length > 1 ? 'It’s a draw!' : `${l.players[w[0]].name} wins!`;
