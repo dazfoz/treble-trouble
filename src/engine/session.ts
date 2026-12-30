@@ -24,7 +24,9 @@ export class Session<S = any> {
   g!: G;
   /** every dart thrown, by player: used for stats */
   thrown: Hit[][] = [];
-  turns: { p: number; darts: Hit[]; round: number }[] = [];
+  turns: { p: number; darts: Hit[]; round: number; typed?: number }[] = [];
+  /** points from a typed total this turn, if that's how it was scored */
+  typed: number | null = null;
   private c!: {
     p: number; round: number; darts: Hit[]; extra: number; out: boolean[]; over: boolean;
     winners: number[]; awaiting: boolean; ended: boolean; start: number;
@@ -66,6 +68,7 @@ export class Session<S = any> {
     this.log = [];
     this.thrown = this.names.map(() => []);
     this.turns = [];
+    this.typed = null;
     this.fxq = [];
     this.s = this.def.init(this.g);
     this.def.turnStart?.(this.s, this.g);
@@ -82,7 +85,7 @@ export class Session<S = any> {
       this.throwDart(a.h);
     } else if (a.t === 's') {
       if (c.awaiting || c.darts.length || !def.total || def.checkTotal?.(s, a.v, g)) return false;
-      def.total(s, a.v, g);
+      this.typed = def.total(s, a.v, g);
       c.ended = true;
       this.settle();
     } else if (a.t === 'c') {
@@ -108,13 +111,18 @@ export class Session<S = any> {
   private settle() {
     const { c, def, g, s } = this;
     if (c.awaiting) return;
-    if (c.over) { this.turns.push({ p: c.p, darts: c.darts, round: c.round }); return; }
+    if (c.over) { this.pushTurn(); return; }
     if (c.ended || c.darts.length >= g.dartsPerTurn) {
-      this.turns.push({ p: c.p, darts: c.darts, round: c.round });
+      this.pushTurn();
       def.turnEnd?.(s, g);
       c.awaiting = true;
       if (!c.over && this.nextUp().wraps) def.roundEnd?.(s, g);
     }
+  }
+
+  private pushTurn() {
+    const { p, darts, round } = this.c;
+    this.turns.push({ p, darts, round, ...(this.typed === null ? {} : { typed: this.typed }) });
   }
 
   /** Who throws next, and whether that starts a new round. */
@@ -134,6 +142,7 @@ export class Session<S = any> {
     const nx = this.nextUp();
     if (nx.wraps) c.round++;
     c.p = nx.p;
+    this.typed = null;
     c.darts = []; c.extra = 0; c.ended = false; c.awaiting = false;
     this.def.turnStart?.(this.s, this.g);
   }

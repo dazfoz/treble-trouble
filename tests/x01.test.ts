@@ -41,3 +41,8 @@ it('lets you correct a dart in the current turn', () => {
   go('20 20 20'); s.editDart(0, { n: 20, m: 3 });
   expect(s.s.left[0]).toBe(401); expect(s.g.darts.length).toBe(3);
 });
+it('counts a typed total, and a typed bust as nothing', () => {
+  const { s } = play(x301, 1, { out: 'straight' });
+  s.apply({ t: 's', v: 180 }); expect(s.typed).toBe(180); expect(s.turns[0].typed).toBe(180); s.apply({ t: 'n' }); expect(s.typed).toBeNull();
+  s.apply({ t: 's', v: 140 }); expect(s.typed).toBe(0); expect(s.s.left[0]).toBe(121);
+});

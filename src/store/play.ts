@@ -176,8 +176,9 @@ export function commit() {
       const k = h.m ? 'SDT'[h.m - 1] + h.n : 'M';
       t.segs[k] = (t.segs[k] ?? 0) + 1;
     }
-    for (const u of s.turns) if (u.p === p && u.darts.length === 3) {
-      const v = u.darts.reduce((a, h) => a + pts(h), 0);
+    for (const u of s.turns) if (u.p === p && (u.typed !== undefined || u.darts.length === 3)) {
+      if (u.typed !== undefined) { t.darts += 3; t.typed = (t.typed ?? 0) + 3; t.points += u.typed; }
+      const v = u.typed ?? u.darts.reduce((a, h) => a + pts(h), 0);
       if (v === 180) t.n180++; else if (v >= 140) t.n140++; else if (v >= 100) t.n100++;
     }
     for (const [k, v] of Object.entries(s.def.stats?.(s.s, p, g) ?? {})) {

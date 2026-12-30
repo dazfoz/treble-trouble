@@ -52,7 +52,7 @@ export function Board({ paint, colours = [], darts = [], dartColour = '#ffc23d',
   const aimKey = aim && segKey(aim);
   const bed = (keys: string[], base: string) => ({
     fill: look(keys) ?? base,
-    class: 'bed' + (lit ? has(keys, lit) ? ' lit' : look(keys) ? '' : ' dim' : '') + (aimKey === keys[0] ? ' aimed' : ''),
+    class: 'bed' + (lit ? has(keys, lit) ? look(keys) ? ' lit own' : ' lit' : look(keys) || paint?.hint ? '' : ' dim' : '') + (aimKey === keys[0] ? ' aimed' : ''),
   });
   return (
     <svg ref={ref} class={'board' + (disabled ? ' off' : '')} viewBox="-210 -210 420 420" role="img" aria-label="Dartboard. Tap where the dart landed."
@@ -64,7 +64,7 @@ export function Board({ paint, colours = [], darts = [], dartColour = '#ffc23d',
       <circle r={ib} {...bed(['IB', '25'], RED)} />
       {ORDER.map((n, i) => {
         const a = i * 18 * Math.PI / 180, on = lit && ['' + n, 'S' + n, 'D' + n, 'T' + n].some(k => lit.has(k));
-        return <text key={n} x={Math.sin(a) * 189} y={-Math.cos(a) * 189} class={'num' + (lit ? on ? ' on' : ' faint' : '')} dy=".36em">{n}</text>;
+        return <text key={n} x={Math.sin(a) * 189} y={-Math.cos(a) * 189} class={'num' + (lit ? on ? ' on' : paint?.hint ? '' : ' faint' : '')} dy=".36em">{n}</text>;
       })}
       {darts.map((h, i) => {
         const [x, y] = h.x !== undefined ? [h.x, h.y!] : centreOf(h, DRAWN);
@@ -97,7 +97,7 @@ export function Keys({ paint, onHit, disabled }: { paint?: BoardPaint; onHit: (h
   const cls = (n: number, m: number) => {
     if (!lit) return '';
     const k = n === 25 ? ['', 'OB', 'IB'][m] : 'SDT'[m - 1] + n;
-    return lit.has(k) || lit.has('' + n) ? ' lit' : ' dim';
+    return lit.has(k) || lit.has('' + n) ? ' lit' : paint?.hint ? '' : ' dim';
   };
   const row = (n: number) => (
     <div class="krow" key={n}>

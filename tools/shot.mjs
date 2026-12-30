@@ -5,6 +5,7 @@ import { webkit } from 'playwright';
 const [,, out, id, n = '3', turns = '4', size = '1180x745', opts = '{}'] = process.argv;
 const [width, height] = size.split('x').map(Number);
 const b = await webkit.launch(), p = await b.newPage({ viewport: { width, height }, hasTouch: true });
+await p.routeWebSocket(/.*/, () => {}); // no hot reload mid-shot
 p.on('pageerror', e => console.log('PAGE ERROR', e.message));
 p.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text()));
 const url = process.env.URL ?? 'http://localhost:5199/';

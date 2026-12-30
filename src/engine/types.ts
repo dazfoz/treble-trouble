@@ -37,6 +37,8 @@ export interface Score { main: string | number; sub?: string }
  *  A bare number key such as "20" means every bed of that number ("25" = both bulls). */
 export interface BoardPaint {
   lit?: string[];
+  /** The lit bed is only a suggestion: don't fade the rest. */
+  hint?: boolean;
   /** segment key -> player index whose colour fills it */
   own?: Record<string, number>;
   /** segment key -> css colour */
@@ -109,8 +111,9 @@ export interface GameDef<S = any> {
   choices?(s: S, g: G): { v: string; label: string }[];
   choose?(s: S, v: string, g: G): void;
   botChoice?(s: S, g: G): string | null;
-  /** Handle a typed turn total. Return an error message to reject it. */
-  total?(s: S, v: number, g: G): void;
+  /** Handle a typed turn total. Returns the points that counted (0 for a bust). */
+  total?(s: S, v: number, g: G): number;
+  /** Why a typed total can't be right, or null if it's fine. */
   checkTotal?(s: S, v: number, g: G): string | null;
   /** Per-player numbers worth keeping: shown on the results screen and saved. */
   stats?(s: S, p: number, g: G): Record<string, number>;

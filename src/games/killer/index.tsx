@@ -6,7 +6,7 @@ const INK = '#2b1038';
 const Heart = ({ on }: { on: boolean }) => <svg viewBox="0 0 40 36" class={on ? 'on' : ''}><path d="M20 33C2 21 4 5 13 5q5 0 7 5 2-5 7-5c9 0 11 16-7 28z" stroke={INK} stroke-width="4" stroke-linejoin="round" /></svg>;
 /** A wanted poster per player: number, lives, and a mask once they turn killer. */
 function Stage({ s, g, colours }: StageProps<Killer>) {
-  const cols = g.n <= 2 ? 2 : g.n <= 4 ? 2 : g.n <= 6 ? 3 : 4;
+  const cols = g.n === 3 ? 3 : g.n <= 4 ? 2 : g.n <= 6 ? 3 : 4;
   return (
     <ul class="kill" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
       {g.names.map((n, p) => (

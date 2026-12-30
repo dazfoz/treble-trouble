@@ -104,7 +104,7 @@ function make(id: string, name: string, tag: string, start: number | null, colou
       const r = plan(s, g);
       return r ? g.darts.length ? `Now ${r.map(label).join(', ')}` : `You need ${s.left[g.p]}` : 'Score as many as you can';
     },
-    paint(s, g) { const r = s.isIn[g.p] ? plan(s, g) : null; return r ? { lit: [r[0].n === 25 ? r[0].m === 2 ? 'IB' : 'OB' : 'SDT'[r[0].m - 1] + r[0].n] } : {}; },
+    paint(s, g) { const r = s.isIn[g.p] ? plan(s, g) : null; return r ? { hint: true, lit: [r[0].n === 25 ? r[0].m === 2 ? 'IB' : 'OB' : 'SDT'[r[0].m - 1] + r[0].n] } : {}; },
     aim(s, g) {
       if (!s.isIn[g.p]) return D(16);
       const r = plan(s, g), left = s.left[g.p];
@@ -124,9 +124,10 @@ function make(id: string, name: string, tag: string, start: number | null, colou
     total(s, v, g) {
       const p = g.p, left = s.left[p] - v;
       s.thrown[p] += 3;
-      if (left < 0 || (left === 1 && g.opts.out !== 'straight')) { s.bust = true; g.fx({ k: 'bust', text: 'Bust!', say: 'Bust. No score.' }); return; }
+      if (left < 0 || (left === 1 && g.opts.out !== 'straight')) { s.bust = true; g.fx({ k: 'bust', text: 'Bust!', say: 'Bust. No score.' }); return 0; }
       s.left[p] = left;
       if (left === 0) { closeTurn(s, g); winLeg(s, g); }
+      return v;
     },
     stats: (s, p) => ({
       'Three-dart average': s.thrown[p] ? s.scored[p] / s.thrown[p] * 3 : 0, 'Best turn': s.high[p],

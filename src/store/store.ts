@@ -4,11 +4,13 @@ import type { Action } from '../engine/types';
 export interface Player { id: string; name: string; colour: string; face: number; riff: number; photo?: string; bot?: string }
 export interface Settings {
   sound: boolean; voice: boolean; music: boolean; ignoreMute: boolean;
-  volume: number; input: 'board' | 'keys'; auto: 0 | 3 | 6; motion: 'full' | 'calm'; voiceName: string;
+  volume: number; input: 'board' | 'keys'; totals: boolean; auto: 0 | 3 | 6; motion: 'full' | 'calm'; voiceName: string;
 }
 export interface Tally {
   games: number; wins: number; darts: number; points: number;
   segs: Record<string, number>; best: Record<string, number>; byGame: Record<string, [number, number]>;
+  /** darts scored as a typed total, so we don't know where they landed */
+  typed?: number;
   n180: number; n140: number; n100: number; trophies: Record<string, number>;
 }
 export interface Result {
@@ -37,7 +39,7 @@ function saved<T extends object>(key: string, def: T) {
 
 export const players = saved<Player[]>('players', []);
 export const settings = saved<Settings>('settings', {
-  sound: true, voice: true, music: false, ignoreMute: false, volume: 0.8, input: 'board', auto: 3, motion: 'full', voiceName: '',
+  sound: true, voice: true, music: false, ignoreMute: false, volume: 0.8, input: 'board', totals: false, auto: 3, motion: 'full', voiceName: '',
 });
 export const tallies = saved<Record<string, Tally>>('tallies', {});
 export const history = saved<Result[]>('history', []);

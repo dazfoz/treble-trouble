@@ -14,12 +14,12 @@ import { Results } from './Results';
 export function Play() {
   void tick.value;
   const [sheet, setSheet] = useState<'' | 'rules' | 'menu'>('');
-  const [totals, setTotals] = useState(false);
   const turns = useRef({ p: -1, n: 0 });
   const s = sess!, l = cur!;
   if (!s || !l) return null;
   const mod = gameById(l.game)!, g = s.g, def = s.def, me = l.players[g.p];
   if (turns.current.p !== g.p) turns.current = { p: g.p, n: turns.current.n + 1 };
+  const totals = settings.value.totals;
   const colours = l.players.map(p => p.colour);
   const bot = !!me.bot, paint = s.paint();
   const canTotal = !!def.total && !bot, onTotal = canTotal && totals;
@@ -29,7 +29,7 @@ export function Play() {
   const hit = (h: Hit) => ed !== null ? fixDart(ed, h) : act({ t: 'd', h });
   const blocked = (bot || g.over || (g.awaiting && ed === null));
   const slots = Array.from({ length: Math.max(g.dartsPerTurn, g.darts.length) }, (_, i) => g.darts[i]);
-  const sum = g.darts.reduce((a, h) => a + pts(h), 0);
+  const sum = s.typed ?? g.darts.reduce((a, h) => a + pts(h), 0);
   const choices = !g.awaiting && !g.over && !bot ? def.choices?.(s.s, g) ?? [] : [];
   const nx = s.nextUp().p, Stage = mod.Stage;
   const prompt = g.over ? '' : def.prompt?.(s.s, g);
@@ -80,7 +80,7 @@ export function Play() {
         <footer class="tools">
           {ed !== null ? <Btn onClick={() => { editing.value = null; }}>Leave it as {label(g.darts[ed])}</Btn> : <>
             {choices.map(c => <Btn key={c.v} kind="go2" onClick={() => act({ t: 'c', v: c.v })}>{c.label}</Btn>)}
-            {!blocked && !g.darts.length && canTotal && <Btn onClick={() => setTotals(!totals)}>{totals ? 'Score each dart' : 'Type the total'}</Btn>}
+            {!blocked && !g.darts.length && canTotal && <Btn onClick={() => { settings.value = { ...settings.value, totals: !totals }; }}>{totals ? 'Score each dart' : 'Type the total'}</Btn>}
             {!onTotal && !bot && <Btn onClick={() => { settings.value = { ...settings.value, input: mode === 'board' ? 'keys' : 'board' }; }}>{mode === 'board' ? 'Use keys' : 'Use board'}</Btn>}
             {!blocked && !onTotal && mode === 'board' && <Btn onClick={() => hit({ n: 0, m: 0 })}>Miss</Btn>}
             {!blocked && !onTotal && !!g.darts.length && <Btn onClick={() => act({ t: 'n' })}>End turn</Btn>}

@@ -2,8 +2,8 @@
 .kill li { position: relative; container-type: size; border: 5px solid var(--ink); border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 10px 12px; min-width: 0; overflow: hidden; }
 .kill li.me { box-shadow: inset 0 0 0 7px var(--cream); }
 .kname { font-family: var(--funk); font-size: clamp(20px, 11cqw, 38px); line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 1; }
-.knum { font-size: min(62cqh, 56cqw); line-height: .74; font-weight: 800; font-stretch: 80%; letter-spacing: -.04em; }
+.armed .knum { translate: 0 14%; } .knum { font-size: min(58cqh, 84cqw); line-height: .74; font-weight: 800; font-stretch: 80%; letter-spacing: -.04em; }
 .knum[data-hit] { animation: hurt .5s; } @keyframes hurt { 20% { transform: translateX(-14px) rotate(-8deg); } 45% { transform: translateX(12px) rotate(7deg); } 70% { transform: translateX(-6px); } }
-.khearts { display: flex; gap: 6px; height: 18%; min-height: 26px; } .khearts svg { height: 100%; fill: rgba(43, 16, 56, .18); } .khearts .on { fill: #ff3f4f; animation: pop .35s var(--pop); }
-.kmask { position: absolute; right: 8px; top: 8px; width: 26%; max-width: 76px; animation: pop .4s var(--pop); }
+.khearts { display: flex; gap: 4%; justify-content: center; width: 100%; height: 18%; min-height: 26px; } .khearts svg { height: 100%; width: 28%; max-width: 62px; fill: rgba(43, 16, 56, .18); } .khearts .on { fill: #ff3f4f; animation: pop .35s var(--pop); }
+.kmask { position: absolute; left: 0; right: 0; margin: auto; top: clamp(36px, 24cqh, 58px); width: 44%; max-width: 84px; animation: pop .4s var(--pop); }
 .kill .dead { opacity: .55; } .kcross { position: absolute; inset: 0; width: 100%; height: 100%; }
