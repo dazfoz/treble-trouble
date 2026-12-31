@@ -56,7 +56,7 @@ export function EditPlayer({ player, onClose, onSaved }: { player?: Player; onCl
         </div>
         <h3>Colour</h3>
         <div class="swatches">{COLOURS.map((c, i) => <button key={c} class={c === p.colour ? 'on' : ''} style={{ background: c }} aria-label={`Colour ${i + 1}`} onClick={() => set({ ...p, colour: c })} />)}</div>
-        <h3>Walk-on tune</h3>
+        <h3>Walk-on tune</h3><p class="note">Tap any theme to hear it. Your tune plays when you take the oche for the first time and when you win (change this in Settings).</p>
         <Seg label="Walk-on tune" value={p.riff} options={RIFFS.map((r, i) => ({ v: i, label: r.name }))} onChange={v => { set({ ...p, riff: v }); riff(v); }} />
         <div class="efoot">
           {player && (sure

@@ -5,7 +5,7 @@ import { BOTS, botThrow } from '../engine/bot';
 import { pts } from '../engine/hits';
 import { gameById } from '../games/registry';
 import { history, live, players as roster, settings, tallies, blankTally, type Live, type Night } from './store';
-import { riff, say, sfx, type Sfx } from '../audio/audio';
+import { clearCaller, riff, say, sfx, stopRiff, type Sfx } from '../audio/audio';
 import { burst, shake } from '../ui/fx';
 import { newTrophies } from './trophies';
 
@@ -30,13 +30,14 @@ export let cur: Live | null = null;
 
 let ids = 0;
 let botT: ReturnType<typeof setTimeout> | undefined, autoT: ReturnType<typeof setInterval> | undefined;
+let winT: ReturnType<typeof setTimeout> | undefined;
 let resT: ReturnType<typeof setTimeout> | undefined, callT: ReturnType<typeof setTimeout> | undefined;
-const stopTimers = () => { clearTimeout(botT); clearInterval(autoT); clearTimeout(resT); autoLeft.value = null; };
+const stopTimers = () => { clearTimeout(botT); clearInterval(autoT); clearTimeout(resT); clearTimeout(winT); autoLeft.value = null; };
 
 export function startGame(l: Live) {
   const mod = gameById(l.game);
   if (!mod) { live.value = { v: null }; go({ s: 'home' }); return; }
-  stopTimers();
+  stopTimers(); clearCaller(); stopRiff();
   paused = false;
   stepUp.value = null;
   cur = l;
@@ -45,7 +46,7 @@ export function startGame(l: Live) {
   showResults.value = sess.g.over;
   save(); go({ s: 'play' });
   tick.value++;
-  if (!l.log.length) { sfx('start'); flashStep(); say(`${l.players[sess.g.p].name} to throw first. Game on!`, true); }
+  if (!l.log.length) { if (!walkOn()) sfx('start'); flashStep(); say(`${l.players[sess.g.p].name} to the oche! Game on!`, true); }
   schedule();
 }
 
@@ -53,6 +54,12 @@ function save() {
   if (cur && sess) { cur = { ...cur, log: sess.log.slice() }; live.value = { v: cur }; }
 }
 const isBot = (p: number) => cur?.players[p]?.bot;
+
+function walkOn() {
+  if (!sess || !cur || settings.value.walkOns === 'off' || !settings.value.sound || isBot(sess.g.p)) return false;
+  if (settings.value.walkOns === 'first' && sess.g.round !== 1) return false;
+  riff(cur.players[sess.g.p].riff); return true;
+}
 
 function flashStep() {
   if (!sess || !cur || cur.players.length < 2) return;
@@ -71,9 +78,9 @@ export function act(a: Action) {
   tick.value++;
   if (s.g.over) finish();
   else if (a.t === 'n' && (s.g.p !== before || wasAwaiting)) {
-    flashStep();
+    flashStep(); walkOn();
     const f = s.def.prompt?.(s.s, s.g);
-    if (s.g.n > 1) say(`${s.names[s.g.p]}${s.def.id.endsWith('01') && f?.startsWith('You need') ? `. ${f}` : ''}`);
+    if (s.g.n > 1) say(`${s.names[s.g.p]}, to the oche.${s.def.id.endsWith('01') && f?.startsWith('You need') ? ` ${f}` : ''}`);
   }
   schedule();
 }
@@ -109,7 +116,7 @@ export const dismissCallout = () => { callout.value = null; };
 function finish() {
   const w = sess!.g.winners;
   const tune = w.length === 1 ? cur!.players[w[0]].riff : null, l = cur!.seed;
-  if (tune !== null) setTimeout(() => { if (cur?.seed === l && sess?.g.over) riff(tune); }, 1500);
+  if (tune !== null && settings.value.walkOns !== 'off') winT = setTimeout(() => { if (cur?.seed === l && sess?.g.over) riff(tune); }, 1700);
   resT = setTimeout(() => { showResults.value = true; }, settings.value.motion === 'calm' ? 700 : 2300);
 }
 
@@ -148,13 +155,13 @@ export function pause(on: boolean) {
 
 export function undo() {
   if (!sess?.undo()) return;
-  stopTimers();
+  stopTimers(); clearCaller(); stopRiff();
   showResults.value = false; callout.value = null; editing.value = null;
   sfx('undo'); save(); tick.value++; schedule();
 }
 export function fixDart(i: number, h: Hit) {
   if (!sess?.editDart(i, h)) return;
-  stopTimers();
+  stopTimers(); clearCaller(); stopRiff();
   editing.value = null; showResults.value = false;
   sfx('tap'); save(); tick.value++;
   if (sess.g.over) finish(); else schedule();
@@ -204,11 +211,11 @@ export function commit() {
 }
 
 export function leave() {
-  stopTimers(); live.value = { v: null }; sess = null; cur = null;
+  stopTimers(); clearCaller(); stopRiff(); live.value = { v: null }; sess = null; cur = null;
   showResults.value = false; callout.value = null; go({ s: 'home' });
 }
 /** Step out but keep the game so it can be resumed. */
-export function park() { stopTimers(); go({ s: 'home' }); }
+export function park() { stopTimers(); clearCaller(); stopRiff(); go({ s: 'home' }); }
 
 export const newSeed = () => (Math.random() * 2 ** 31) | 0;
 
